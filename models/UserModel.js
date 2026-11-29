@@ -35,6 +35,11 @@ let UserSchema = mongoose.Schema({
     usedStorage: {
         type: Number,
         default: 0
+    },
+
+    preservedStorage: {
+        type: Number,
+        default: 0
     }
 });
 
