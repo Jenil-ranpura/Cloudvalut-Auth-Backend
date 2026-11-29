@@ -11,7 +11,7 @@ let app = express();
 app.use(cors());
 app.use(express.json());
 app.use(cookieParser());
-// Basic request visibility (helpful for emulator/device debugging).
+
 app.use((req, res, next) => {
     console.log(`[req] ${req.method} ${req.url} from ${req.ip}`);
     next();
