@@ -2,6 +2,11 @@ import UserModel from "../models/UserModel.js";
 import bcrypt from "bcrypt";
 import { createToken } from "../utils/jwt.js";
 
+// The API historically accepted the email under a capitalised key, while the
+// schema and responses use "email". Accept either spelling so clients written
+// against the documented field name are not rejected with a validation error.
+const emailFromBody = (body) => body?.Email ?? body?.email;
+
 const validationResponse = (res, error) => {
     if (error.name === "ValidationError") {
         const message = Object.values(error.errors).map((e) => e.message).join(", ");
@@ -16,7 +21,14 @@ const validationResponse = (res, error) => {
 
 export const signup = async (req, res) => {
     try {
-        const { username, Email, password } = req.body;
+        const { username, password } = req.body;
+        const Email = emailFromBody(req.body);
+
+        // Guard explicitly: a missing email would otherwise reach the lookup as
+        // an undefined filter and come back as a confusing "already exists".
+        if (!Email) {
+            return res.status(400).json({ message: "Email is required" });
+        }
 
         const existingUser = await UserModel.findOne({ email: Email });
 
@@ -55,7 +67,8 @@ export const signup = async (req, res) => {
 
 export const login = async (req, res) => {
     try {
-        const { Email, password } = req.body;
+        const { password } = req.body;
+        const Email = emailFromBody(req.body);
 
         if (!Email || !password) {
             return res.status(400).json({ message: "Email and password are required" });
